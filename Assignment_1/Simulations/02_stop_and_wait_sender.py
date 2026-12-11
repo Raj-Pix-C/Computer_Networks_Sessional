@@ -6,9 +6,9 @@ sock.settimeout(2)
 frames = ['Hi', 'This', 'Is', 'The', 'Sender', 'DISC']
 seq = 0
 
-for word in frames:
+for frame in frames:
     while True:
-        tmp = f"{seq}-{word}"
+        tmp = f"{seq}-{frame}"
         sock.sendto(tmp.encode(), ("localhost", 5000))
         print(f"Sent frame: {tmp}")
 
