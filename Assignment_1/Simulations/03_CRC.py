@@ -11,7 +11,7 @@ def left_shift(div: list[int], shift_by: int = -1) -> list[int]:
     if degree < 0:
         return []
     if shift_by == -1:
-        shift_by = degree - 1
+        shift_by = degree
     return [val + shift_by for val in sorted_div]
 
 
@@ -52,8 +52,9 @@ def main() -> None:
     divisor = [3, 1, 0]   # x^3 + x + 1
     dividend = [3, 0]     # x^3 + 1
 
-    shifted_dividend = left_shift(dividend, shift_by=3)
-    code_word = encode(shifted_dividend, division(divisor, shifted_dividend))
+    shifted_dividend = left_shift(dividend)
+    remainder = division(divisor, shifted_dividend)
+    code_word = encode(shifted_dividend, remainder)
     print(code_word)
 
 
