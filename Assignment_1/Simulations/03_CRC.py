@@ -1,3 +1,22 @@
+import random
+
+
+def error_induction(code_word: list[int]) -> list[int]:
+    """Sadly this is for single bit error only"""
+    
+    err_prob = random.randint(1,100)
+    if err_prob < 51:
+        print("Inducing error for test.")
+        while True:
+            err = random.randint(0, code_word[0])
+            if err not in code_word:
+                code_word.append(err)
+                _, code_word = sort_n_get_deg(code_word)
+                return code_word
+    else:
+        return code_word
+
+
 def sort_n_get_deg(lst: list[int]) -> tuple[int, list[int]]:
     if not lst:
         return -1, []
@@ -53,6 +72,8 @@ def division(divisor: list[int], dividend: list[int]) -> list[int]:
 def encode(shifted_dataword: list[int], remainder: list[int]) -> list[int]:
     return xor(shifted_dataword, remainder)
 
+def decode(code_word: list[int], divisor: list[int]) -> list[int]:
+    return division(divisor, code_word)
 
 def main() -> None:
     divisor = [4, 3, 1, 0]   # x^4 + x^3 + x + 1 (degree 4)
@@ -62,8 +83,7 @@ def main() -> None:
 
     print("\nFor encoding CRC,")
     print(f"Divide the dataword shifted by divisor degree ({deg_dsor}) by divisor.")
-    print(f"Dataword: {show_poly(dividend)}")
-    print(f"Divisor : {show_poly(divisor)}\n")
+    print(f"Dataword: {show_poly(dividend)}\nDivisor : {show_poly(divisor)}")
 
     shifted_dividend = left_shift(dividend, shift_by=deg_dsor)
     print(f"Shifted Dataword: {show_poly(shifted_dividend)}\n")
@@ -73,6 +93,17 @@ def main() -> None:
 
     code_word = encode(shifted_dividend, remainder)
     print(f"Transmitted Codeword: {show_poly(code_word)} -> {code_word}\n")
+
+    code_word = error_induction(code_word)
+
+    print(f"On receiver end\nDecoding...\n")
+    rem_dec = decode(code_word, divisor)
+    print(f"Remainder: {show_poly(rem_dec)}")
+
+    if rem_dec:
+        print("Non zero remainder indicates error in transmission")
+    else:
+        print("Zero remainder indicates no error in intransmisison")
 
 
 if __name__ == "__main__":
