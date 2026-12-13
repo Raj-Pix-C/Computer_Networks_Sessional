@@ -2,96 +2,6 @@ import random
 import sys
 import time
 
-# Fix non-verbose arguments
-
-
-def terminate():
-    print("Thank You For Using CRC Simulation...")
-    time.sleep(2)
-    sys.exit()
-
-
-def menu():
-    # divisor = [16, 15, 2, 0]     # CRC-16
-    # divisor = [10, 9, 5, 1, 0]  # CRC-10
-    divisor = [3, 1, 0]
-    dividend = [15, 13, 11, 7, 4, 1, 0]
-
-    print("Welcome to CRC simulation...\nChoose any of the following")
-    print("[1]. Verbose Encoding-Decoding, Manual CRC Remainder Calculation.")
-    print("[2]. Non-Verbose Bulk Error Detection Test By Enforcing Bit Flip.")
-    print("[3]. Exit.")
-
-    choice = int(input(">_ ").strip())
-
-    if choice == 1:
-        return verbose_test(divisor, dividend)
-
-    elif choice == 2:
-        print("[1]. Single Bit Error.\n[2]. Burst Error.\n[3]. Exit.")
-        choice = int(input(">_ ").strip())
-        if choice == 3:
-            terminate()
-
-        test_cnt = 1
-        while test_cnt < 1000001:
-            err_caught = 0
-            mode = "Single Bit Error" if choice == 1 else "Burst Error"
-            deg_dsor, _ = sort_n_get_deg(divisor)
-            shifted_dividend = left_shift(dividend, shift_by=deg_dsor)
-            remainder = division(divisor, shifted_dividend, verbose=False)
-            code_word = encode(shifted_dividend, remainder)
-
-            for i in range(test_cnt):
-                error_induced = error_induction(code_word, divisor, choice, False)
-                if decode(error_induced, divisor):
-                    err_caught += 1
-            rate = 100 * err_caught / test_cnt
-            print(f"On {test_cnt} {mode} Test Run,")
-            print(f"Caught Error {rate}%")
-            test_cnt *= 100
-
-        terminate()
-
-    elif choice == 3:
-        terminate()
-
-    else:
-        print("Invalid Choice...Retry...")
-        return menu()
-
-
-def error_induction(
-    code_word: list[int], divisor: list[int], mode: int, verbose=False
-) -> list[int]:
-
-    error = []
-    if verbose:
-        print("Inducing error for test.")
-
-    if mode == 1:  # single-bit
-        idx = random.randint(0, code_word[0])
-        error = [idx]
-
-    elif mode == 2:  # burst
-        left = random.randint(0, code_word[0])
-        right = random.randint(0, code_word[0])
-        while right == left:
-            right = random.randint(0, code_word[0])
-        if left > right:
-            left, right = right, left
-
-        if verbose:
-            print(f"Burst Length: {right-left+1}")
-            print(f"Exponents are: from {left} to {right}")
-
-        error = list(range(left, right + 1))
-
-    error = xor(code_word, error)
-    _, error_induced = sort_n_get_deg(error)
-
-    return error_induced
-
 
 def sort_n_get_deg(lst: list[int]) -> tuple[int, list[int]]:
     if not lst:
@@ -161,6 +71,38 @@ def decode(code_word: list[int], divisor: list[int]) -> list[int]:
     return division(divisor, code_word)
 
 
+def error_induction(
+    code_word: list[int], divisor: list[int], mode: int, verbose=False
+) -> list[int]:
+
+    error = []
+    if verbose:
+        print("Inducing error for test.")
+
+    if mode == 1:  # single-bit
+        idx = random.randint(0, code_word[0])
+        error = [idx]
+
+    elif mode == 2:  # burst
+        left = random.randint(0, code_word[0])
+        right = random.randint(0, code_word[0])
+        while right == left:
+            right = random.randint(0, code_word[0])
+        if left > right:
+            left, right = right, left
+
+        if verbose:
+            print(f"Burst Length: {right-left+1}")
+            print(f"Exponents are: from {left} to {right}")
+
+        error = list(range(left, right + 1))
+
+    error = xor(code_word, error)
+    _, error_induced = sort_n_get_deg(error)
+
+    return error_induced
+
+
 def verbose_test(divisor: list[int], dividend: list[int], verbose=True) -> None:
     deg_dsor, _ = sort_n_get_deg(divisor)
 
@@ -190,6 +132,62 @@ def verbose_test(divisor: list[int], dividend: list[int], verbose=True) -> None:
         print("Zero remainder indicates no error in intransmisison")
 
     terminate()
+
+
+def terminate():
+    print("Thank You For Using CRC Simulation...")
+    time.sleep(2)
+    sys.exit()
+
+
+def menu():
+    # divisor = [16, 15, 2, 0]     # CRC-16
+    # divisor = [10, 9, 5, 1, 0]  # CRC-10
+    divisor = [3, 1, 0]
+    dividend = [15, 13, 11, 7, 4, 1, 0]
+
+    print("Welcome to CRC simulation...\nChoose any of the following")
+    print("[1]. Verbose Encoding-Decoding, Manual CRC Remainder Calculation.")
+    print("[2]. Non-Verbose Bulk Error Detection Test By Enforcing Bit Flip.")
+    print("[3]. Exit.")
+
+    choice = int(input(">_ ").strip())
+
+    if choice == 1:
+        return verbose_test(divisor, dividend)
+
+    elif choice == 2:
+        print("[1]. Single Bit Error.\n[2]. Burst Error.\n[3]. Exit.")
+        choice = int(input(">_ ").strip())
+        if choice == 3:
+            terminate()
+
+        test_cnt = 1
+        while test_cnt < 1000001:
+            err_caught = 0
+            mode = "Single Bit Error" if choice == 1 else "Burst Error"
+            deg_dsor, _ = sort_n_get_deg(divisor)
+            shifted_dividend = left_shift(dividend, shift_by=deg_dsor)
+            remainder = division(divisor, shifted_dividend, verbose=False)
+            code_word = encode(shifted_dividend, remainder)
+
+            for i in range(test_cnt):
+                error_induced = error_induction(code_word, divisor, choice, False)
+                if decode(error_induced, divisor):
+                    err_caught += 1
+            rate = 100 * err_caught / test_cnt
+            print(f"On {test_cnt} {mode} Test Run,")
+            print(f"Caught Error {rate}%")
+            test_cnt *= 100
+
+        terminate()
+
+    elif choice == 3:
+        terminate()
+
+    else:
+        print("Invalid Choice...Retry...")
+        return menu()
 
 
 if __name__ == "__main__":
