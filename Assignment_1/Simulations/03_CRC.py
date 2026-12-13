@@ -13,7 +13,8 @@ def terminate():
 
 def menu():
     # divisor = [16, 15, 2, 0]     # CRC-16
-    divisor = [10, 9, 5, 1, 0]  # CRC-10
+    # divisor = [10, 9, 5, 1, 0]  # CRC-10
+    divisor = [3, 1, 0]
     dividend = [15, 13, 11, 7, 4, 1, 0]
 
     print("Welcome to CRC simulation...\nChoose any of the following")
@@ -32,21 +33,24 @@ def menu():
         if choice == 3:
             terminate()
 
-        test_cnt = 10000
-        err_caught = 0
-        mode = "Single Bit Error" if choice == 1 else "Burst Error"
-        deg_dsor, _ = sort_n_get_deg(divisor)
-        shifted_dividend = left_shift(dividend, shift_by=deg_dsor)
-        remainder = division(divisor, shifted_dividend, verbose=False)
-        code_word = encode(shifted_dividend, remainder)
+        test_cnt = 1
+        while test_cnt < 1000001:
+            err_caught = 0
+            mode = "Single Bit Error" if choice == 1 else "Burst Error"
+            deg_dsor, _ = sort_n_get_deg(divisor)
+            shifted_dividend = left_shift(dividend, shift_by=deg_dsor)
+            remainder = division(divisor, shifted_dividend, verbose=False)
+            code_word = encode(shifted_dividend, remainder)
 
-        for i in range(test_cnt):
-            error_induced = error_induction(code_word, divisor, choice, False)
-            if decode(error_induced, divisor):
-                err_caught += 1
-        rate = 100 * err_caught / test_cnt
-        print(f"On {test_cnt} {mode} Test Run,")
-        print(f"Caught Error {rate}%")
+            for i in range(test_cnt):
+                error_induced = error_induction(code_word, divisor, choice, False)
+                if decode(error_induced, divisor):
+                    err_caught += 1
+            rate = 100 * err_caught / test_cnt
+            print(f"On {test_cnt} {mode} Test Run,")
+            print(f"Caught Error {rate}%")
+            test_cnt *= 100
+
         terminate()
 
     elif choice == 3:
