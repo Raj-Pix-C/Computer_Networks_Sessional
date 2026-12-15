@@ -1,0 +1,93 @@
+** Telnet Post Connection Operations (Lab Work) **
+
+0. Start and enable Telnet service (On Host Machine)
+
+- Run this command if Telnet was previously shut down
+    sudo systemctl enable --now xinetd
+
+- Verify port 23 is listening (should show xinetd on *:23)
+    sudo ss -tulpn | grep :23
+
+1. Identify user's ethernet name
+    
+- Run this command on bash (terminal)
+    ip -br a
+
+** NOTE ** Command will return a list. Identify the name eno0/1/2/.../n
+
+2a. If the ethernet eno0/1/2/.../n is UP then skip this step. Else follow
+
+- Set up a static IP on all of the n connected devices in the network. 
+- Replace <INTERFACE> with eno1/2/3/.../n
+
+- Run on device 1
+    sudo ip link set <INTERFACE> up                           // Group-8 Raj had eno2
+    sudo ip addr add 10.0.0.1/24 dev <INTERFACE>
+
+- Run on device 2
+    sudo ip link set <INTERFACE> up                           // Group-8 Nahid had eno1
+    sudo ip addr add 10.0.0.2/24 dev <INTERFACE>
+
+- Run on device 3
+    sudo ip link set <INTERFACE> up                           // Group-8 Mahatab UNKNOWN
+    sudo ip addr add 10.0.0.3/24 dev <INTERFACE>
+
+.
+.
+.
+
+** NOTE ** All of the devices have to run these and they may have different names for their ethernet
+
+2b. Alternative. If you connected switch on a different IP already
+
+- If you are in an Ubuntu based system and followed the following instead
+
+- Open network connection from panel. 
+- Select wired connection 1 and click the setting/(edit the selected connection) icon.
+- IPv4 Settings -> Change Method to Manual.
+- Add
+- Address 10.10.10.x    (here x is 1,2,3, ... ,n)
+- Netmask 255.255.248.0
+- Save
+- Exit
+
+- Your IP here is 10.10.10.x    (x is 1,2,3, ... , n)
+- Use this IP in step 3 and 4
+
+3. Verify connection
+
+- From other machines (10.0.0.2/3/.../n) run static IP of your host machine (10.0.0.1)
+- You can check any IP you like
+
+- Run
+    ping -c 3 10.0.0.1
+
+** NOTE **  You should see `0% packet loss`.
+
+4. Connect via Telnet
+
+- Run
+    telnet 10.0.0.1
+
+- You have to enter username of target device.
+- Then you have to enter their system password
+
+5. Now you have remote access of their device. Please do not harm your classmate's device.
+
+6. Create a file and exit Telnet (Lab Task)
+
+- Run these commands inside the remote Telnet session
+    echo "Hello from Telnet" > telnet_lab.txt
+    cat telnet_lab.txt
+    exit
+
+- This is just a demo. You can do much more.
+
+7. Shut down Telnet after lab work (On Host Machine)
+
+- Stop and disable Telnet so it does not auto-start after reboot
+    sudo systemctl disable --now xinetd
+
+- Verify port 23 is closed (should return nothing. Like literally nothing.)
+    sudo ss -tulpn | grep :23
+

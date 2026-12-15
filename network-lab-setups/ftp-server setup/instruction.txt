@@ -1,0 +1,115 @@
+1. Installation
+
+
+
+- run in bash
+
+    sudo apt update
+
+    sudo apt install -y vsftpd ftp
+
+
+
+2. Lab User & Configuration Setup
+
+
+
+- run in bash
+
+    sudo adduser ftplab
+
+    sudo mkdir -p /home/ftplab/upload
+
+    sudo chown -R ftplab:ftplab /home/ftplab/upload
+
+    sudo cp /etc/vsftpd.conf /etc/vsftpd.conf.bak
+
+
+
+- append lab config to /etc/vsftpd.conf
+
+    sudo tee -a /etc/vsftpd.conf > /dev/null <<'EOF'
+
+
+
+# Lab configuration
+
+anonymous_enable=NO
+
+local_enable=YES
+
+write_enable=YES
+
+chroot_local_user=YES
+
+allow_writeable_chroot=YES
+
+EOF
+
+
+
+3. Enable & Start Before Lab
+
+
+
+- run in bash
+
+    sudo systemctl enable --now vsftpd
+
+    sudo systemctl restart vsftpd
+
+
+
+- check if active
+
+    sudo systemctl status vsftpd
+
+
+
+4. Local FTP Upload Test
+
+
+
+- create test file and connect in bash
+
+    echo "lab upload check" > lab-test.txt
+
+    ftp localhost
+
+
+
+- run inside ftp> prompt (login as ftplab)
+
+    cd upload
+
+    put lab-test.txt
+
+    ls
+
+    quit
+
+
+
+- verify uploaded file in bash
+
+    ls -la /home/ftplab/upload/lab-test.txt
+
+
+
+5. Disable & Clean Up After Lab
+
+
+
+- stop and disable service in bash
+
+    sudo systemctl disable --now vsftpd
+
+
+
+- restore original config and remove lab user/files in bash
+
+    sudo mv /etc/vsftpd.conf.bak /etc/vsftpd.conf
+
+    sudo deluser --remove-home ftplab
+
+    rm -f lab-test.txt
