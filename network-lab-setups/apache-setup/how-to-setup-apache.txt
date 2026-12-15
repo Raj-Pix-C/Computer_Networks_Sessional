@@ -1,0 +1,18 @@
+# 1. Install
+sudo apt update && sudo apt install -y apache2
+
+# 2. Start now and at every boot
+sudo systemctl enable --now apache2
+
+# 3. Open the firewall (only if ufw is active)
+sudo ufw allow from 10.10.10.0/24 to any port 80 proto tcp
+
+
+# 4. Verify
+sudo systemctl status apache2
+curl http://localhost
+
+#5. Editing html file
+
+edit the default index.html file in 
+/var/www/html/index.html

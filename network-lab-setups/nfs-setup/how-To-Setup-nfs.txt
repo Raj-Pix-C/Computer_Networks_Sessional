@@ -1,0 +1,28 @@
+# 1. Install
+sudo apt update && sudo apt install -y nfs-kernel-server (for the pc sharing files)
+sudo apt install nfs-common (for clients)
+
+# 2. Create the folder to share
+sudo mkdir -p ~/Downloads/shared
+sudo chown nobody:nogroup ~/Downloads/shared
+sudo chmod 755 ~/Downloads/shared
+
+# 3. Export it (the "attach folder" step)
+echo "~/Downloads/shared 10.10.10.0/24(rw,sync,no_subtree_check,all_squash)" | sudo tee -a /etc/exports
+
+# 4. Apply and start
+sudo exportfs -ra
+sudo systemctl enable --now nfs-kernel-server
+
+# 5. Open the firewall (only if ufw is active)
+sudo ufw allow from 10.10.10.0/24 to any port 2049 proto tcp
+
+# 6. Verify
+sudo exportfs -v
+
+# 7. connect from client
+ sudo mkdir -p /mnt/nfs (create the mounting point)
+ sudo mount -t nfs4 10.10.10.4:/home/Downloads/shared /mnt/nfs (mount the shared folder from the nfs server )
+
+# 8.Verify connection from client
+ showmount -e 10.10.10.4 
